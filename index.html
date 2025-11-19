@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>浪漫圣诞树</title>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.132.2/build/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.132.2/examples/js/controls/OrbitControls.js"></script>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            background: #000;
+        }
+        .info {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            color: #fff;
+            font-family: Arial, sans-serif;
+        }
+    </style>
+</head>
+<body>
+    <div class="info">Merry Christmas</div>
+    <script>
+        // 初始化场景、相机、渲染器
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        document.body.appendChild(renderer.domElement);
+
+        // 轨道控制器
+        const controls = new OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+
+        // 生成粒子
+        const particleCount = 8000;
+        const geometry = new THREE.BufferGeometry();
+        const positions = new Float32Array(particleCount * 3);
+        const colors = new Float32Array(particleCount * 3);
+
+        // 圣诞树形状参数
+        const treeHeight = 5;
+        const treeRadius = 3;
+        const sphereRadius = 0.5;
+
+        // 生成圣诞树粒子
+        for (let i = 0; i < particleCount; i++) {
+            const t = Math.random() * Math.PI;
+            const r = Math.random() * treeRadius * (1 - t / Math.PI);
+            const x = r * Math.sin(t) * (0.5 + Math.random() * 0.5);
+            const y = t * treeHeight / Math.PI - treeHeight / 2;
+            const z = r * Math.cos(t) * (0.5 + Math.random() * 0.5);
+
+            positions[i * 3] = x;
+            positions[i * 3 + 1] = y;
+            positions[i * 3 + 2] = z;
+
+            // 颜色：粉色系
+            const hue = 0.9 + Math.random() * 0.1;
+            const saturation = 0.5 + Math.random() * 0.5;
+            const lightness = 0.5 + Math.random() * 0.5;
+            const color = new THREE.Color().setHSL(hue, saturation, lightness);
+            colors[i * 3] = color.r;
+            colors[i * 3 + 1] = color.g;
+            colors[i * 3 + 2] = color.b;
+        }
+
+        geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+        geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+        const material = new THREE.PointsMaterial({
+            size: 0.05,
+            vertexColors: true
+        });
+        const particles = new THREE.Points(geometry, material);
+        scene.add(particles);
+
+        // 顶部装饰球
+        const sphereGeometry = new THREE.SphereGeometry(0.2, 32, 32);
+        const sphereMaterial = new THREE.MeshBasicMaterial({ color: 0xff3366 });
+        const sphere = new THREE.Mesh(sphereGeometry, sphereMaterial);
+        sphere.position.y = treeHeight / 2 - 0.1;
+        scene.add(sphere);
+
+        // 相机位置
+        camera.position.z = 5;
+
+        // 动画循环
+        function animate() {
+            requestAnimationFrame(animate);
+            controls.update();
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        // 窗口大小变化处理
+        window.addEventListener('resize', () => {
+            camera.aspectAspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+    </script>
+</body>
+</html>
